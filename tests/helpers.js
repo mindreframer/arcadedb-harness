@@ -47,7 +47,6 @@ export async function query(database, sql, params = null) {
     },
     body: JSON.stringify(body)
   });
-  console.log(sql + ";");
   return res.json();
 }
 
@@ -55,28 +54,6 @@ export async function command(database, sql, params = null) {
   const body = {
     language: 'sql',
     command: sql
-  };
-  if (params) {
-    body.params = params;
-  }
-
-  const res = await fetch(`${BASE_URL}/api/v1/command/${database}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': AUTH
-    },
-    body: JSON.stringify(body)
-  });
-  console.log(sql + ";");
-  return res.json();
-
-}
-
-export async function sqlscript(database, script, params = null) {
-  const body = {
-    language: 'sqlscript',
-    command: script
   };
   if (params) {
     body.params = params;
@@ -145,27 +122,6 @@ export async function commandWithSession(database, sessionId, sql, params = null
   return res.json();
 }
 
-export async function sqlscriptWithSession(database, sessionId, script, params = null) {
-  const body = {
-    language: 'sqlscript',
-    command: script
-  };
-  if (params) {
-    body.params = params;
-  }
-
-  const res = await fetch(`${BASE_URL}/api/v1/command/${database}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': AUTH,
-      'arcadedb-session-id': sessionId
-    },
-    body: JSON.stringify(body)
-  });
-  return res.json();
-}
-
 export async function queryWithSession(database, sessionId, sql, params = null) {
   const body = {
     language: 'sql',
@@ -189,7 +145,7 @@ export async function queryWithSession(database, sessionId, sql, params = null) 
 
 // Generate unique database name for test isolation
 export function uniqueDbName(prefix) {
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 }
 
 // Cleanup helper - ensures database is dropped even if it doesn't exist
@@ -202,4 +158,31 @@ export async function cleanupDatabase(name) {
   } catch (e) {
     // Ignore errors during cleanup
   }
+}
+
+export function logMessage(...args) {
+  const adbLog = process.env.ADB_LOG;
+  if (adbLog === 'true' || adbLog === '1') {
+    console.log(...args);
+  }
+}
+
+export async function sqlscript(database, script, params = null) {
+  const body = {
+    language: 'sqlscript',
+    command: script
+  };
+  if (params) {
+    body.params = params;
+  }
+
+  const res = await fetch(`${BASE_URL}/api/v1/command/${database}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': AUTH
+    },
+    body: JSON.stringify(body)
+  });
+  return res.json();
 }
